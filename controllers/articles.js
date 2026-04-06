@@ -1,4 +1,5 @@
 import axios from "../config/axios.js";
+import axios1 from 'axios'
 import User from "../models/user.js";
 import Article from "../models/article.js";
 import jwt from 'jsonwebtoken';
@@ -85,6 +86,44 @@ export const deleteArticle = async (req, res) => {
 
 
 
-  // const 
+  
+}
+export const genSummary = async (req, res) => {
+  console.log("GEN SUMMARY REQUEST")
+  const {article} = req.body;
+  const resp = await axios1.post(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        model: "llama-3.3-70b-versatile",
+        messages: [
+          {
+            role: "system",
+            content: `You are an article summariser that gives 30-50 words short summary of a given article.
+
+Instructions:
+- You will receive a mode: (brief paragraph or bullets)
+- Return ONLY the summary in that mode
+- Do NOT add greetings or extra text
+- Keep output clean and concise`,
+          },
+          {
+            role: "user",
+            content: `Mode: brief paragraph
+
+Article Title: ${article.title}
+Article Text: ${article.description}`,
+          },
+        ],
+      },
+      {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization:
+            `Bearer ${process.env.GROQ_API_KEY}`,
+        },
+      },
+    );
+    console.log(resp.data?.choices?.[0]?.message?.content);
+    res.status(200).json({summary: resp.data?.choices?.[0]?.message?.content })
 }
 export default getArticles;
